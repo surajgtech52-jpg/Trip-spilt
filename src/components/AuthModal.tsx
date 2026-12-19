@@ -65,6 +65,15 @@ export function AuthModal({
     return () => window.clearInterval(id);
   }, [lockoutSeconds]);
 
+  // Allow dismissing modal with Escape key
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !submitting) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose, submitting]);
+
   // Check if the entered email is currently locked out locally
   useEffect(() => {
     if (tab !== 'login') return;
@@ -176,6 +185,9 @@ export function AuthModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-dialog-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !submitting) onClose();
+      }}
     >
       <div className="w-full max-w-md bg-surface-container-lowest rounded-2xl p-6 shadow-[var(--shadow-floating)] flex flex-col gap-4 max-h-[92vh] overflow-y-auto ts-modal-in">
         <div className="flex items-start justify-between gap-3">

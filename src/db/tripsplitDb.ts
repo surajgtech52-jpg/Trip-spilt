@@ -143,12 +143,10 @@ export async function getTripSnapshotByViewerCodeLocal(
   const normalized = normalizeViewerCode(rawCode);
   if (!normalized) return null;
 
-  // Match either viewerCode (case-insensitive) or internal trip ID
+  // Match strictly by Share Code (case-insensitive)
   const allTrips = await db.trips.toArray();
   const match = allTrips.find(
-    (t) =>
-      (t.viewerCode && normalizeViewerCode(t.viewerCode) === normalized) ||
-      t.id.toUpperCase() === normalized
+    (t) => t.viewerCode && normalizeViewerCode(t.viewerCode) === normalized
   );
   if (!match) return null;
   return getTripSnapshotById(match.id);
@@ -161,18 +159,15 @@ export async function createTripInDb(params: {
   memberNames: string[];
   startDate?: string;
   icon?: TripRecord['icon'];
-  isOnline?: boolean;
 }): Promise<TripRecord> {
-  const { session, name, currency, memberNames, startDate, icon = 'landscape', isOnline = false } = params;
+  const { session, name, currency, memberNames, startDate, icon = 'landscape' } = params;
   const now = new Date().toISOString();
   const cleanName = name.trim() || 'Untitled Trip';
   const tripId = generateLocalId(9);
-  const existingCodes = await getAllViewerCodesLocal();
 
-  // Assign a provisional local viewer code; verified against D1 UNIQUE constraint when online
-  const localViewerCode = isOnline
-    ? generateUniqueViewerCode(cleanName, (code) => existingCodes.has(code))
-    : null;
+  // Viewer Codes are ONLY assigned by Cloudflare D1 when online & connected
+  // so every generated code actually works for Read-Only Web View.
+  const localViewerCode: string | null = null;
 
   const trip: TripRecord = {
     id: tripId,
@@ -886,14 +881,16 @@ export async function restoreTripSnapshotInDb(
     'rw',
     [db.trips, db.members, db.expenses, db.expense_participants, db.settlements, db.audit_logs, db.sync_queue],
     async () => {
-      const [curMembers, curExpenses, curSettlements] = await Promise.all([
+      const [curMembers, curExpenses, curParticipants, curSettlements] = await Promise.all([
         db.members.where('tripId').equals(tripId).toArray(),
         db.expenses.where('tripId').equals(tripId).toArray(),
+        db.expense_participants.where('tripId').equals(tripId).toArray(),
         db.settlements.where('tripId').equals(tripId).toArray(),
       ]);
 
       const nextMemberIds = new Set(snapshot.members.map((m) => m.id));
       const nextExpenseIds = new Set(snapshot.expenses.map((e) => e.id));
+      const nextParticipantIds = new Set(snapshot.participants.map((p) => p.id));
       const nextSettlementIds = new Set(snapshot.settlements.map((s) => s.id));
 
       const updatedTrip: TripRecord = {
@@ -944,6 +941,13 @@ export async function restoreTripSnapshotInDb(
             queueMutation(session.userId, tripId, 'expense', e.id, 'upsert', { ...e })
           );
         }
+        for (const p of curParticipants) {
+          if (!nextParticipantIds.has(p.id)) {
+            await db.sync_queue.add(
+              queueMutation(session.userId, tripId, 'expense_participant', p.id, 'delete', { id: p.id })
+            );
+          }
+        }
         for (const p of snapshot.participants) {
           await db.sync_queue.add(
             queueMutation(session.userId, tripId, 'expense_participant', p.id, 'upsert', { ...p })
@@ -964,6 +968,61 @@ export async function restoreTripSnapshotInDb(
       }
     }
   );
+}
+
+/**
+ * Merges cloud trip snapshots pulled from D1 into IndexedDB without overwriting
+ * any trip that currently has unsynced local edits queued in sync_queue.
+ */
+export async function mergeRemoteSnapshotsInDb(
+  ownerId: string,
+  snapshots: TripSnapshotPayload[]
+): Promise<number> {
+  if (snapshots.length === 0) return 0;
+
+  const pendingItems = await db.sync_queue.where('ownerId').equals(ownerId).toArray();
+  const dirtyTripIds = new Set(pendingItems.map((item) => item.tripId));
+  let mergedCount = 0;
+
+  await db.transaction(
+    'rw',
+    [db.trips, db.members, db.expenses, db.expense_participants, db.settlements, db.audit_logs],
+    async () => {
+      for (const snap of snapshots) {
+        const tripId = snap.trip.id;
+        if (dirtyTripIds.has(tripId)) continue;
+
+        const existing = await db.trips.get(tripId);
+        if (existing && existing.ownerId !== ownerId) continue;
+
+        await db.trips.put({ ...snap.trip, ownerId, syncStatus: 'synced' });
+        await db.members.where('tripId').equals(tripId).delete();
+        await db.expenses.where('tripId').equals(tripId).delete();
+        await db.expense_participants.where('tripId').equals(tripId).delete();
+        await db.settlements.where('tripId').equals(tripId).delete();
+        await db.audit_logs.where('tripId').equals(tripId).delete();
+
+        if (snap.members.length > 0) {
+          await db.members.bulkPut(snap.members.map((m) => ({ ...m, ownerId, syncStatus: 'synced' })));
+        }
+        if (snap.expenses.length > 0) {
+          await db.expenses.bulkPut(snap.expenses.map((e) => ({ ...e, ownerId, syncStatus: 'synced' })));
+        }
+        if (snap.participants.length > 0) {
+          await db.expense_participants.bulkPut(snap.participants.map((p) => ({ ...p, syncStatus: 'synced' })));
+        }
+        if (snap.settlements.length > 0) {
+          await db.settlements.bulkPut(snap.settlements.map((s) => ({ ...s, ownerId, syncStatus: 'synced' })));
+        }
+        if (snap.auditLogs.length > 0) {
+          await db.audit_logs.bulkPut(snap.auditLogs.map((l) => ({ ...l, ownerId, syncStatus: 'synced' })));
+        }
+        mergedCount++;
+      }
+    }
+  );
+
+  return mergedCount;
 }
 
 /**

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   BadgeCheck,
@@ -95,6 +95,17 @@ export function SettleUpView({
 
   const [fromMemberId, setFromMemberId] = useState(defaultFrom);
   const [toMemberId, setToMemberId] = useState(defaultTo);
+
+  useEffect(() => {
+    if (preselectedFromMemberId && members.some((m) => m.id === preselectedFromMemberId)) {
+      setFromMemberId(preselectedFromMemberId);
+      const nextTo =
+        suggestedTransfers.find((t) => t.fromMemberId === preselectedFromMemberId)?.toMemberId ??
+        members.find((m) => m.id !== preselectedFromMemberId)?.id ??
+        '';
+      if (nextTo) setToMemberId(nextTo);
+    }
+  }, [preselectedFromMemberId, members, suggestedTransfers]);
   const [amountInput, setAmountInput] = useState('');
   const [noteInput, setNoteInput] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
@@ -177,7 +188,7 @@ export function SettleUpView({
           ) : (
             <div className="divide-y divide-outline-variant/60 border-t border-outline-variant/60">
               {transferExplanations.map((explanation) => {
-                const { transfer, direct, isSimplified } = explanation;
+                const { transfer } = explanation;
                 const key = `${transfer.fromMemberId}->${transfer.toMemberId}`;
                 const fromM = memberById.get(transfer.fromMemberId);
                 const toM = memberById.get(transfer.toMemberId);

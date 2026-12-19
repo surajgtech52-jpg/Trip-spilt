@@ -32,10 +32,14 @@ import {
   buildWhatsAppSummaryText,
   exportTripSummaryPdf,
 } from './services/pdfGenerator';
+import { AuthModal } from './components/AuthModal';
 import {
   ensureViewerCodeOnline,
   fetchReadOnlyTripByViewerCode,
   getPendingSyncCount,
+  hasActiveCloudToken,
+  isD1SyncConfigured,
+  pullTripsFromD1,
   syncPendingMutations,
 } from './services/syncEngine';
 import { computeTripSummary } from './shared/splitMath';
@@ -84,10 +88,13 @@ export default function App() {
 
   // Read-only viewer snapshot (for remote Cloudflare D1 or local code lookup)
   const [viewerSnapshot, setViewerSnapshot] = useState<TripSnapshotPayload | null>(null);
+  const [viewerSource, setViewerSource] = useState<'remote_d1' | 'local_db' | null>(null);
+  const [isRefreshingViewer, setIsRefreshingViewer] = useState(false);
 
   // Sync, theme & Undo/Redo UI state
   const [isSyncing, setIsSyncing] = useState(false);
   const [pendingSyncCount, setPendingSyncCount] = useState(0);
+  const [showReauthModal, setShowReauthModal] = useState(false);
   const [toast, setToast] = useState<{ message: string; tone: 'dark' | 'error' | 'success' } | null>(
     null
   );
@@ -243,9 +250,12 @@ export default function App() {
         const res = await fetchReadOnlyTripByViewerCode(viewCode);
         if (res && !cancelled) {
           setViewerSnapshot(res.snapshot);
+          setViewerSource(res.source);
           setMode('viewer');
           setActiveTripId(res.snapshot.trip.id);
           setRoute('dashboard');
+        } else if (!cancelled) {
+          showToast(`No shared trip found for code "${viewCode.toUpperCase()}".`, 'error');
         }
       }
     })();
@@ -341,17 +351,33 @@ export default function App() {
 
   // Auto-sync when coming back online
   useEffect(() => {
-    if (!session || !isOnline) return;
+    if (!session || !isOnline || !hasActiveCloudToken()) return;
     void syncPendingMutations(session).then((res) => {
       setPendingSyncCount(res.pendingCount);
     });
   }, [session, isOnline]);
+
+  const needsCloudReauth = Boolean(
+    session?.provider === 'd1' && isD1SyncConfigured() && isOnline && !hasActiveCloudToken()
+  );
 
   // Handlers
   async function handleSignIn(params: { email: string; password: string; honeypot: string }) {
     const nextSession = await signInWithEmailPassword(params);
     setSession(nextSession);
     setIsDemoGuest(false);
+    setShowReauthModal(false);
+
+    if (nextSession.provider === 'd1' && isOnline && isD1SyncConfigured()) {
+      const pushed = await syncPendingMutations(nextSession);
+      const pulledCount = await pullTripsFromD1(nextSession);
+      setPendingSyncCount(pushed.pendingCount);
+      if (pulledCount > 0) {
+        showToast(`Signed in · loaded ${pulledCount} cloud ${pulledCount === 1 ? 'trip' : 'trips'}`, 'success');
+        return;
+      }
+    }
+
     showToast(`Signed in as ${nextSession.name}`, 'success');
   }
 
@@ -399,15 +425,31 @@ export default function App() {
       currency: payload.currency,
       memberNames: payload.memberNames,
       startDate: payload.startDate,
-      isOnline,
     });
     setMode('admin');
     setActiveTripId(trip.id);
     setRoute('dashboard');
+
+    // Only request a Share Code when online, connected to Cloudflare D1, and signed in to D1
+    if (isOnline && isD1SyncConfigured() && session.provider === 'd1') {
+      try {
+        const res = await ensureViewerCodeOnline(session, trip.id);
+        showToast(`Created ${trip.name} · Share Code ${res.viewerCode}`, 'success');
+        return;
+      } catch (err) {
+        showToast(
+          err instanceof Error
+            ? `Trip saved locally. ${err.message}`
+            : 'Trip saved locally. Connect to database to get a Share Code.'
+        );
+        return;
+      }
+    }
+
     showToast(
-      trip.viewerCode
-        ? `Created ${trip.name} · Code ${trip.viewerCode}`
-        : `Created ${trip.name} offline`,
+      !isOnline
+        ? `Created ${trip.name} offline (no Share Code yet)`
+        : `Created ${trip.name} on this device (connect database for Share Code)`,
       'success'
     );
   }
@@ -415,14 +457,38 @@ export default function App() {
   async function handleJoinViewerTrip(code: string): Promise<string | null> {
     const res = await fetchReadOnlyTripByViewerCode(code);
     if (!res) {
-      return `No trip found for code "${code.toUpperCase()}". Open the demo trip first or create a trip on this device.`;
+      return `No trip found for code "${code.toUpperCase()}". Make sure the trip is synced online or open the demo trip first.`;
     }
     setViewerSnapshot(res.snapshot);
+    setViewerSource(res.source);
     setMode('viewer');
     setActiveTripId(res.snapshot.trip.id);
     setRoute('dashboard');
-    showToast(`Opened ${res.snapshot.trip.name} (Read-Only Viewer)`);
+    showToast(
+      res.source === 'remote_d1'
+        ? `Opened ${res.snapshot.trip.name} (View only · Live)`
+        : `Opened ${res.snapshot.trip.name} (View only · This device)`
+    );
     return null;
+  }
+
+  async function handleRefreshViewerTrip() {
+    if (!viewerSnapshot) return;
+    const lookupCode = viewerSnapshot.trip.viewerCode;
+    if (!lookupCode) return;
+    setIsRefreshingViewer(true);
+    try {
+      const res = await fetchReadOnlyTripByViewerCode(lookupCode);
+      if (res) {
+        setViewerSnapshot(res.snapshot);
+        setViewerSource(res.source);
+        showToast('Updated!', 'success');
+      } else {
+        showToast('Could not refresh trip.', 'error');
+      }
+    } finally {
+      setIsRefreshingViewer(false);
+    }
   }
 
   function handleOpenAdminTrip(tripId: string) {
@@ -434,6 +500,16 @@ export default function App() {
   async function handleDeleteTrip(tripId: string) {
     if (!session) return;
     await deleteTripInDb(session, tripId);
+    setHistoryPast((prev) => {
+      const next = { ...prev };
+      delete next[tripId];
+      return next;
+    });
+    setHistoryFuture((prev) => {
+      const next = { ...prev };
+      delete next[tripId];
+      return next;
+    });
     if (activeTripId === tripId) {
       setActiveTripId(null);
       setRoute('landing');
@@ -561,40 +637,70 @@ export default function App() {
 
   async function handleTriggerSync() {
     if (!session) return;
+    if (needsCloudReauth) {
+      setShowReauthModal(true);
+      return;
+    }
     setIsSyncing(true);
     try {
       const res = await syncPendingMutations(session);
       setPendingSyncCount(res.pendingCount);
-      showToast(res.message, res.failedCount > 0 ? 'error' : 'dark');
+      if (res.needsReauth) {
+        setShowReauthModal(true);
+      } else if (session.provider === 'd1' && isOnline && isD1SyncConfigured()) {
+        await pullTripsFromD1(session);
+      }
+      showToast(res.message, res.failedCount > 0 || res.needsReauth ? 'error' : 'dark');
     } finally {
       setIsSyncing(false);
     }
   }
 
   async function handleAssignViewerCode() {
-    if (!session || !activeTripId) return;
+    if (!activeTripId) return;
+    if (!session) {
+      showToast('Sign in with a cloud account to create a Share Code.', 'error');
+      return;
+    }
+    if (!isOnline) {
+      showToast('Connect to the internet first to create a Share Code.', 'error');
+      return;
+    }
+    if (!isD1SyncConfigured()) {
+      showToast('Connect your database (VITE_D1_API_URL) first to create a Share Code.', 'error');
+      return;
+    }
+    if (needsCloudReauth) {
+      setShowReauthModal(true);
+      showToast('Please sign in again to get a Share Code.');
+      return;
+    }
     try {
       const res = await ensureViewerCodeOnline(session, activeTripId);
-      showToast(
-        res.verifiedRemote
-          ? `Verified Viewer Code: ${res.viewerCode}`
-          : `Assigned Viewer Code: ${res.viewerCode}`,
-        'success'
-      );
+      showToast(`Share Code ready: ${res.viewerCode}`, 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Could not assign Viewer Code', 'error');
+      showToast(err instanceof Error ? err.message : 'Could not create Share Code', 'error');
     }
   }
 
   function handleShareViewer() {
     if (!activeSnapshot) return;
-    const code = activeSnapshot.trip.viewerCode ?? activeSnapshot.trip.id;
+    const code = activeSnapshot.trip.viewerCode;
+    if (!code) {
+      void handleAssignViewerCode();
+      return;
+    }
     const shareUrl = `${window.location.origin}${window.location.pathname}?view=${encodeURIComponent(code)}`;
-    const text = `View ${activeSnapshot.trip.name} expenses (read-only) on TripSplit\nViewer Code: ${code}\n${shareUrl}`;
+    const text = `View ${activeSnapshot.trip.name} expenses (read-only) on TripSplit\nShare Code: ${code}\n${shareUrl}`;
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(text).catch(() => {});
     }
-    showToast(`Copied Viewer Code ${code} & share link`, 'success');
+    showToast(
+      activeSnapshot.trip.viewerCodeVerifiedRemote
+        ? `Copied link & Share Code ${code}`
+        : `Copied local demo code ${code} (works on this device)`,
+      'success'
+    );
   }
 
   function handleCopyWhatsAppSummary() {
@@ -637,6 +743,7 @@ export default function App() {
         <LandingView
           session={session}
           isOnline={isOnline}
+          needsCloudReauth={needsCloudReauth}
           trips={adminTrips}
           tripSummariesById={adminTripSummaries}
           onSignIn={handleSignIn}
@@ -683,9 +790,22 @@ export default function App() {
         mode={mode}
         activeRoute={route}
         isOnline={isOnline}
+        isDatabaseConnected={isD1SyncConfigured() && session?.provider === 'd1'}
+        needsCloudReauth={needsCloudReauth}
+        viewerSource={viewerSource}
+        isRefreshingViewer={isRefreshingViewer}
+        onRefreshViewer={() => void handleRefreshViewerTrip()}
         pendingSyncCount={pendingSyncCount}
         isSyncing={isSyncing}
         onNavigate={(next) => {
+          if (next === 'landing') {
+            setRoute('landing');
+            setViewerSnapshot(null);
+            setViewerSource(null);
+            setIsDemoGuest(false);
+            setMode('admin');
+            return;
+          }
           setRoute(next);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
@@ -693,6 +813,7 @@ export default function App() {
           if (route === 'dashboard') {
             setRoute('landing');
             setViewerSnapshot(null);
+            setViewerSource(null);
             setIsDemoGuest(false);
             setMode('admin');
           } else {
@@ -707,7 +828,7 @@ export default function App() {
         onCopySummary={handleCopyWhatsAppSummary}
         onExportPdf={handleExportPdf}
         onTriggerSync={handleTriggerSync}
-        onAssignViewerCode={handleAssignViewerCode}
+        onAssignViewerCode={() => void handleAssignViewerCode()}
         canUndo={canUndo}
         canRedo={canRedo}
         onUndo={() => void handleUndo()}
@@ -788,6 +909,15 @@ export default function App() {
           )}
         </div>
       </TripShell>
+      {showReauthModal && (
+        <AuthModal
+          initialTab="login"
+          initialMessage="Sign in again to sync your trips and Share Codes."
+          onClose={() => setShowReauthModal(false)}
+          onSignIn={handleSignIn}
+          onRegister={handleRegister}
+        />
+      )}
       <ToastBanner message={toast?.message ?? null} tone={toast?.tone} />
     </>
   );

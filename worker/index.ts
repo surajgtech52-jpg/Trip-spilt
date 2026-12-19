@@ -240,19 +240,137 @@ function safeJsonParse<T>(raw: unknown, fallback: T): T {
   }
 }
 
+function isNonNegativeInt(val: unknown): val is number {
+  return typeof val === 'number' && Number.isInteger(val) && val >= 0 && val <= 1_000_000_000_00;
+}
+
+function isSafeString(val: unknown, maxLen = 200): val is string {
+  return typeof val === 'string' && val.length <= maxLen;
+}
+
+function mapTripRow(trip: Record<string, unknown>, sanitizeOwner = false) {
+  return {
+    id: trip.id,
+    ownerId: sanitizeOwner ? '' : trip.owner_id,
+    name: trip.name,
+    currency: trip.currency,
+    viewerCode: trip.viewer_code,
+    viewerCodeVerifiedRemote: Boolean(trip.viewer_code),
+    startDate: trip.start_date,
+    icon: trip.icon,
+    createdAt: trip.created_at,
+    updatedAt: trip.updated_at,
+    syncStatus: 'synced' as const,
+    version: trip.version,
+  };
+}
+
+function mapMemberRow(m: Record<string, unknown>, sanitizeOwner = false) {
+  return {
+    id: m.id,
+    tripId: m.trip_id,
+    ownerId: sanitizeOwner ? '' : m.owner_id,
+    name: m.name,
+    avatarTone: m.avatar_tone,
+    isActive: Boolean(m.is_active),
+    joinedAt: m.joined_at,
+    updatedAt: m.updated_at,
+    syncStatus: 'synced' as const,
+  };
+}
+
+function mapExpenseRow(e: Record<string, unknown>, sanitizeOwner = false) {
+  return {
+    id: e.id,
+    tripId: e.trip_id,
+    ownerId: sanitizeOwner ? '' : e.owner_id,
+    title: e.title,
+    totalAmountMinor: e.total_amount_minor,
+    date: e.date,
+    category: e.category,
+    splitMode: e.split_mode,
+    payers: safeJsonParse(e.payers_json, []),
+    items: e.items_json ? safeJsonParse(e.items_json, undefined) : undefined,
+    notes: e.notes ?? undefined,
+    createdBy: sanitizeOwner ? '' : e.created_by,
+    createdAt: e.created_at,
+    updatedAt: e.updated_at,
+    syncStatus: 'synced' as const,
+    version: e.version,
+  };
+}
+
+function mapParticipantRow(p: Record<string, unknown>) {
+  return {
+    id: p.id,
+    tripId: p.trip_id,
+    expenseId: p.expense_id,
+    memberId: p.member_id,
+    isSelected: Boolean(p.is_selected),
+    shareAmountMinor: p.share_amount_minor,
+    percentBps: p.percent_bps ?? undefined,
+    updatedAt: p.updated_at,
+    syncStatus: 'synced' as const,
+  };
+}
+
+function mapSettlementRow(s: Record<string, unknown>, sanitizeOwner = false) {
+  return {
+    id: s.id,
+    tripId: s.trip_id,
+    ownerId: sanitizeOwner ? '' : s.owner_id,
+    fromMemberId: s.from_member_id,
+    toMemberId: s.to_member_id,
+    amountMinor: s.amount_minor,
+    note: s.note,
+    paidAt: s.paid_at,
+    createdBy: sanitizeOwner ? '' : s.created_by,
+    syncStatus: 'synced' as const,
+  };
+}
+
+function mapAuditLogRow(l: Record<string, unknown>, sanitizeOwner = false) {
+  return {
+    id: l.id,
+    tripId: l.trip_id,
+    ownerId: sanitizeOwner ? '' : l.owner_id,
+    timestamp: l.timestamp,
+    userId: sanitizeOwner ? '' : l.user_id,
+    userName: l.user_name,
+    actionType: l.action_type,
+    targetType: l.target_type,
+    targetId: l.target_id,
+    summary: l.summary,
+    previousValue: sanitizeOwner ? null : l.previous_value_json ? safeJsonParse(l.previous_value_json, null) : null,
+    newValue: sanitizeOwner ? null : l.new_value_json ? safeJsonParse(l.new_value_json, null) : null,
+    syncStatus: 'synced' as const,
+  };
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    const isViewerRoute = url.pathname.startsWith('/api/viewer/');
+    const isPublicRoute = url.pathname.startsWith('/api/viewer/') || url.pathname === '/api/health';
 
     if (request.method === 'OPTIONS') {
       return new Response(null, {
         status: 204,
-        headers: securityHeaders(request, env, { allowPublicCors: isViewerRoute }),
+        headers: securityHeaders(request, env, { allowPublicCors: isPublicRoute }),
       });
     }
 
     try {
+
+    // ------------------------------------------------------------------
+    // 0. Health check (verifies Worker + D1 connectivity & schema)
+    // ------------------------------------------------------------------
+    if (url.pathname === '/api/health' && request.method === 'GET') {
+      await env.DB.prepare('SELECT id FROM trips LIMIT ?').bind(1).all();
+      return json(request, env, { ok: true, db: 'connected' }, 200, {
+        allowPublicCors: true,
+        noStore: true,
+      });
+    }
 
     // ------------------------------------------------------------------
     // 1. Auth: Create Account (D1 PBKDF2-SHA256 + IP rate limit)
@@ -601,18 +719,23 @@ export default {
     }
 
     // ------------------------------------------------------------------
-    // 5. Public Read-Only Web Viewer endpoint
+    // 5. Public Read-Only Web Viewer endpoint (strictly by viewer_code)
     // ------------------------------------------------------------------
     const viewerMatch = url.pathname.match(/^\/api\/viewer\/([A-Za-z0-9-]+)$/);
     if (viewerMatch && request.method === 'GET') {
       const code = viewerMatch[1].toUpperCase();
       const trip = await env.DB.prepare(
-        'SELECT * FROM trips WHERE UPPER(viewer_code) = ? OR UPPER(id) = ? LIMIT 1'
+        'SELECT * FROM trips WHERE viewer_code IS NOT NULL AND UPPER(viewer_code) = ? LIMIT 1'
       )
-        .bind(code, code)
+        .bind(code)
         .first<Record<string, unknown>>();
 
-      if (!trip) return json(request, env, { error: 'Trip not found' }, 404, { allowPublicCors: true });
+      if (!trip) {
+        return json(request, env, { error: 'Trip not found' }, 404, {
+          allowPublicCors: true,
+          noStore: true,
+        });
+      }
       const tripId = String(trip.id);
 
       const [members, expenses, participants, settlements, auditLogs] = await Promise.all([
@@ -627,90 +750,15 @@ export default {
         request,
         env,
         {
-          trip: {
-            id: trip.id,
-            ownerId: trip.owner_id,
-            name: trip.name,
-            currency: trip.currency,
-            viewerCode: trip.viewer_code,
-            viewerCodeVerifiedRemote: true,
-            startDate: trip.start_date,
-            icon: trip.icon,
-            createdAt: trip.created_at,
-            updatedAt: trip.updated_at,
-            syncStatus: 'synced',
-            version: trip.version,
-          },
-          members: members.results.map((m) => ({
-            id: m.id,
-            tripId: m.trip_id,
-            ownerId: m.owner_id,
-            name: m.name,
-            avatarTone: m.avatar_tone,
-            isActive: Boolean(m.is_active),
-            joinedAt: m.joined_at,
-            updatedAt: m.updated_at,
-            syncStatus: 'synced',
-          })),
-          expenses: expenses.results.map((e) => ({
-            id: e.id,
-            tripId: e.trip_id,
-            ownerId: e.owner_id,
-            title: e.title,
-            totalAmountMinor: e.total_amount_minor,
-            date: e.date,
-            category: e.category,
-            splitMode: e.split_mode,
-            payers: safeJsonParse(e.payers_json, []),
-            items: e.items_json ? safeJsonParse(e.items_json, undefined) : undefined,
-            notes: e.notes ?? undefined,
-            createdBy: e.created_by,
-            createdAt: e.created_at,
-            updatedAt: e.updated_at,
-            syncStatus: 'synced',
-            version: e.version,
-          })),
-          participants: participants.results.map((p) => ({
-            id: p.id,
-            tripId: p.trip_id,
-            expenseId: p.expense_id,
-            memberId: p.member_id,
-            isSelected: Boolean(p.is_selected),
-            shareAmountMinor: p.share_amount_minor,
-            percentBps: p.percent_bps ?? undefined,
-            updatedAt: p.updated_at,
-            syncStatus: 'synced',
-          })),
-          settlements: settlements.results.map((s) => ({
-            id: s.id,
-            tripId: s.trip_id,
-            ownerId: s.owner_id,
-            fromMemberId: s.from_member_id,
-            toMemberId: s.to_member_id,
-            amountMinor: s.amount_minor,
-            note: s.note,
-            paidAt: s.paid_at,
-            createdBy: s.created_by,
-            syncStatus: 'synced',
-          })),
-          auditLogs: auditLogs.results.map((l) => ({
-            id: l.id,
-            tripId: l.trip_id,
-            ownerId: l.owner_id,
-            timestamp: l.timestamp,
-            userId: l.user_id,
-            userName: l.user_name,
-            actionType: l.action_type,
-            targetType: l.target_type,
-            targetId: l.target_id,
-            summary: l.summary,
-            previousValue: l.previous_value_json ? safeJsonParse(l.previous_value_json, null) : null,
-            newValue: l.new_value_json ? safeJsonParse(l.new_value_json, null) : null,
-            syncStatus: 'synced',
-          })),
+          trip: mapTripRow(trip, true),
+          members: members.results.map((m) => mapMemberRow(m, true)),
+          expenses: expenses.results.map((e) => mapExpenseRow(e, true)),
+          participants: participants.results.map((p) => mapParticipantRow(p)),
+          settlements: settlements.results.map((s) => mapSettlementRow(s, true)),
+          auditLogs: auditLogs.results.map((l) => mapAuditLogRow(l, true)),
         },
         200,
-        { allowPublicCors: true }
+        { allowPublicCors: true, noStore: true }
       );
     }
 
@@ -749,7 +797,45 @@ export default {
     }
 
     // ------------------------------------------------------------------
-    // 7. Batch offline-first sync endpoint (session authenticated + owner checked)
+    // 7. Authenticated Pull Sync (restores trips on new devices/browsers)
+    // ------------------------------------------------------------------
+    if (url.pathname === '/api/sync' && request.method === 'GET') {
+      const user = await verifySessionBearer(request, env);
+      if (!user) return json(request, env, { error: 'Sign in required' }, 401, { noStore: true });
+
+      const tripsRes = await env.DB.prepare(
+        'SELECT * FROM trips WHERE owner_id = ? ORDER BY updated_at DESC LIMIT 100'
+      )
+        .bind(user.userId)
+        .all<Record<string, unknown>>();
+
+      const snapshots = await Promise.all(
+        tripsRes.results.map(async (trip) => {
+          const tripId = String(trip.id);
+          const [members, expenses, participants, settlements, auditLogs] = await Promise.all([
+            env.DB.prepare('SELECT * FROM members WHERE trip_id = ? ORDER BY joined_at ASC').bind(tripId).all(),
+            env.DB.prepare('SELECT * FROM expenses WHERE trip_id = ? ORDER BY date DESC, created_at DESC').bind(tripId).all(),
+            env.DB.prepare('SELECT * FROM expense_participants WHERE trip_id = ?').bind(tripId).all(),
+            env.DB.prepare('SELECT * FROM settlements WHERE trip_id = ? ORDER BY paid_at DESC').bind(tripId).all(),
+            env.DB.prepare('SELECT * FROM audit_logs WHERE trip_id = ? ORDER BY timestamp DESC LIMIT 200').bind(tripId).all(),
+          ]);
+
+          return {
+            trip: mapTripRow(trip),
+            members: members.results.map((m) => mapMemberRow(m)),
+            expenses: expenses.results.map((e) => mapExpenseRow(e)),
+            participants: participants.results.map((p) => mapParticipantRow(p)),
+            settlements: settlements.results.map((s) => mapSettlementRow(s)),
+            auditLogs: auditLogs.results.map((l) => mapAuditLogRow(l)),
+          };
+        })
+      );
+
+      return json(request, env, { ok: true, snapshots }, 200, { noStore: true });
+    }
+
+    // ------------------------------------------------------------------
+    // 8. Batch offline-first sync endpoint (session authenticated + owner checked)
     // ------------------------------------------------------------------
     if (url.pathname === '/api/sync' && request.method === 'POST') {
       const user = await verifySessionBearer(request, env);
@@ -758,6 +844,9 @@ export default {
       const body = await parseJsonBody(request);
       if (!body || !Array.isArray(body.mutations)) {
         return json(request, env, { error: 'Invalid sync payload.' }, 400, { noStore: true });
+      }
+      if (body.mutations.length > 200) {
+        return json(request, env, { error: 'Too many mutations in one batch (max 200).' }, 400, { noStore: true });
       }
 
       const mutations = body.mutations as Array<{
@@ -772,6 +861,7 @@ export default {
       for (const m of mutations) {
         const p = m.payload;
         if (!p || typeof p !== 'object') continue;
+        if (!isSafeString(m.entityId, 128)) continue;
 
         if (m.entityType === 'trip') {
           if (m.operation === 'delete') {
@@ -779,17 +869,29 @@ export default {
               .bind(m.entityId, user.userId)
               .run();
             applied++;
-          } else if (p.ownerId === user.userId) {
+          } else if (p.ownerId === user.userId && isSafeString(p.id, 64) && isSafeString(p.name, 120)) {
             await env.DB.prepare(
               `INSERT INTO trips (id, owner_id, name, currency, viewer_code, start_date, icon, version, created_at, updated_at)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(id) DO UPDATE SET
                  name=excluded.name, currency=excluded.currency,
                  viewer_code=COALESCE(excluded.viewer_code, trips.viewer_code),
-                 start_date=excluded.start_date, version=excluded.version, updated_at=excluded.updated_at
+                 start_date=excluded.start_date, icon=excluded.icon,
+                 version=excluded.version, updated_at=excluded.updated_at
                WHERE trips.owner_id = excluded.owner_id`
             )
-              .bind(p.id, user.userId, p.name, p.currency, p.viewerCode ?? null, p.startDate, p.icon ?? 'landscape', p.version ?? 1, p.createdAt, p.updatedAt)
+              .bind(
+                p.id,
+                user.userId,
+                p.name,
+                isSafeString(p.currency, 8) ? p.currency : 'INR',
+                p.viewerCode ? String(p.viewerCode) : null,
+                isSafeString(p.startDate, 20) ? p.startDate : new Date().toISOString().slice(0, 10),
+                isSafeString(p.icon, 24) ? p.icon : 'landscape',
+                typeof p.version === 'number' && Number.isInteger(p.version) ? p.version : 1,
+                isSafeString(p.createdAt, 40) ? p.createdAt : new Date().toISOString(),
+                isSafeString(p.updatedAt, 40) ? p.updatedAt : new Date().toISOString()
+              )
               .run();
             applied++;
           }
@@ -802,11 +904,15 @@ export default {
             )
               .bind(m.entityId, user.userId)
               .run();
-            await env.DB.prepare('DELETE FROM members WHERE id = ? AND owner_id = ?')
-              .bind(m.entityId, user.userId)
-              .run();
+            try {
+              await env.DB.prepare('DELETE FROM members WHERE id = ? AND owner_id = ?')
+                .bind(m.entityId, user.userId)
+                .run();
+            } catch {
+              // Referenced by historical settlement; ignore delete safely
+            }
             applied++;
-          } else if (p.ownerId === user.userId) {
+          } else if (p.ownerId === user.userId && isSafeString(p.id, 64) && isSafeString(p.tripId, 64) && isSafeString(p.name, 80)) {
             const ownedTrip = await env.DB.prepare('SELECT id FROM trips WHERE id = ? AND owner_id = ?')
               .bind(p.tripId, user.userId)
               .first();
@@ -817,7 +923,16 @@ export default {
                ON CONFLICT(id) DO UPDATE SET name=excluded.name, is_active=excluded.is_active, updated_at=excluded.updated_at
                WHERE members.owner_id = excluded.owner_id`
             )
-              .bind(p.id, p.tripId, user.userId, p.name, p.avatarTone ?? 'dark', p.isActive ? 1 : 0, p.joinedAt, p.updatedAt)
+              .bind(
+                p.id,
+                p.tripId,
+                user.userId,
+                p.name,
+                isSafeString(p.avatarTone, 24) ? p.avatarTone : 'dark',
+                p.isActive ? 1 : 0,
+                isSafeString(p.joinedAt, 40) ? p.joinedAt : new Date().toISOString(),
+                isSafeString(p.updatedAt, 40) ? p.updatedAt : new Date().toISOString()
+              )
               .run();
             applied++;
           }
@@ -827,7 +942,13 @@ export default {
               .bind(m.entityId, user.userId)
               .run();
             applied++;
-          } else if (p.ownerId === user.userId) {
+          } else if (
+            p.ownerId === user.userId &&
+            isSafeString(p.id, 64) &&
+            isSafeString(p.tripId, 64) &&
+            isSafeString(p.title, 160) &&
+            isNonNegativeInt(p.totalAmountMinor)
+          ) {
             const ownedTrip = await env.DB.prepare('SELECT id FROM trips WHERE id = ? AND owner_id = ?')
               .bind(p.tripId, user.userId)
               .first();
@@ -838,40 +959,91 @@ export default {
                ON CONFLICT(id) DO UPDATE SET
                  title=excluded.title, total_amount_minor=excluded.total_amount_minor, date=excluded.date,
                  category=excluded.category, split_mode=excluded.split_mode, payers_json=excluded.payers_json,
-                 items_json=excluded.items_json, version=excluded.version, updated_at=excluded.updated_at
+                 items_json=excluded.items_json, notes=excluded.notes, version=excluded.version, updated_at=excluded.updated_at
                WHERE expenses.owner_id = excluded.owner_id`
             )
               .bind(
-                p.id, p.tripId, user.userId, p.title, p.totalAmountMinor, p.date, p.category, p.splitMode,
-                JSON.stringify(p.payers ?? []), p.items ? JSON.stringify(p.items) : null, p.notes ?? null,
-                user.userId, p.version ?? 1, p.createdAt, p.updatedAt
+                p.id,
+                p.tripId,
+                user.userId,
+                p.title,
+                p.totalAmountMinor,
+                isSafeString(p.date, 20) ? p.date : new Date().toISOString().slice(0, 10),
+                isSafeString(p.category, 32) ? p.category : 'Other',
+                isSafeString(p.splitMode, 24) ? p.splitMode : 'equal',
+                JSON.stringify(Array.isArray(p.payers) ? p.payers : []),
+                p.items ? JSON.stringify(p.items) : null,
+                isSafeString(p.notes, 500) ? p.notes : null,
+                user.userId,
+                typeof p.version === 'number' && Number.isInteger(p.version) ? p.version : 1,
+                isSafeString(p.createdAt, 40) ? p.createdAt : new Date().toISOString(),
+                isSafeString(p.updatedAt, 40) ? p.updatedAt : new Date().toISOString()
               )
               .run();
             applied++;
           }
-        } else if (m.entityType === 'expense_participant' && m.operation === 'upsert') {
-          // Verify parent expense belongs to signed-in user before upserting split shares
-          const ownedExpense = await env.DB.prepare(
-            'SELECT id FROM expenses WHERE id = ? AND trip_id = ? AND owner_id = ?'
-          )
-            .bind(p.expenseId, p.tripId, user.userId)
-            .first();
-          if (!ownedExpense) continue;
-          await env.DB.prepare(
-            `INSERT INTO expense_participants (id, trip_id, expense_id, member_id, is_selected, share_amount_minor, percent_bps, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-             ON CONFLICT(id) DO UPDATE SET is_selected=excluded.is_selected, share_amount_minor=excluded.share_amount_minor, percent_bps=excluded.percent_bps, updated_at=excluded.updated_at`
-          )
-            .bind(p.id, p.tripId, p.expenseId, p.memberId, p.isSelected ? 1 : 0, p.shareAmountMinor, p.percentBps ?? null, p.updatedAt)
-            .run();
-          applied++;
+        } else if (m.entityType === 'expense_participant') {
+          if (m.operation === 'delete') {
+            await env.DB.prepare(
+              `DELETE FROM expense_participants
+               WHERE id = ? AND trip_id IN (SELECT id FROM trips WHERE owner_id = ?)`
+            )
+              .bind(m.entityId, user.userId)
+              .run();
+            applied++;
+          } else if (
+            isSafeString(p.id, 128) &&
+            isSafeString(p.tripId, 64) &&
+            isSafeString(p.expenseId, 64) &&
+            isSafeString(p.memberId, 64) &&
+            isNonNegativeInt(p.shareAmountMinor)
+          ) {
+            const ownedExpense = await env.DB.prepare(
+              'SELECT id FROM expenses WHERE id = ? AND trip_id = ? AND owner_id = ?'
+            )
+              .bind(p.expenseId, p.tripId, user.userId)
+              .first();
+            if (!ownedExpense) continue;
+            await env.DB.prepare(
+              `INSERT INTO expense_participants (id, trip_id, expense_id, member_id, is_selected, share_amount_minor, percent_bps, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(id) DO UPDATE SET
+                 is_selected=excluded.is_selected,
+                 share_amount_minor=excluded.share_amount_minor,
+                 percent_bps=excluded.percent_bps,
+                 updated_at=excluded.updated_at
+               WHERE expense_participants.trip_id = excluded.trip_id
+                 AND expense_participants.expense_id = excluded.expense_id`
+            )
+              .bind(
+                p.id,
+                p.tripId,
+                p.expenseId,
+                p.memberId,
+                p.isSelected ? 1 : 0,
+                p.shareAmountMinor,
+                typeof p.percentBps === 'number' && Number.isInteger(p.percentBps) ? p.percentBps : null,
+                isSafeString(p.updatedAt, 40) ? p.updatedAt : new Date().toISOString()
+              )
+              .run();
+            applied++;
+          }
         } else if (m.entityType === 'settlement') {
           if (m.operation === 'delete') {
             await env.DB.prepare('DELETE FROM settlements WHERE id = ? AND owner_id = ?')
               .bind(m.entityId, user.userId)
               .run();
             applied++;
-          } else if (p.ownerId === user.userId) {
+          } else if (
+            p.ownerId === user.userId &&
+            isSafeString(p.id, 64) &&
+            isSafeString(p.tripId, 64) &&
+            isSafeString(p.fromMemberId, 64) &&
+            isSafeString(p.toMemberId, 64) &&
+            p.fromMemberId !== p.toMemberId &&
+            isNonNegativeInt(p.amountMinor) &&
+            p.amountMinor > 0
+          ) {
             const ownedTrip = await env.DB.prepare('SELECT id FROM trips WHERE id = ? AND owner_id = ?')
               .bind(p.tripId, user.userId)
               .first();
@@ -880,12 +1052,22 @@ export default {
               `INSERT OR IGNORE INTO settlements (id, trip_id, owner_id, from_member_id, to_member_id, amount_minor, note, paid_at, created_by)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
             )
-              .bind(p.id, p.tripId, user.userId, p.fromMemberId, p.toMemberId, p.amountMinor, p.note, p.paidAt, user.userId)
+              .bind(
+                p.id,
+                p.tripId,
+                user.userId,
+                p.fromMemberId,
+                p.toMemberId,
+                p.amountMinor,
+                isSafeString(p.note, 200) ? p.note : 'UPI',
+                isSafeString(p.paidAt, 40) ? p.paidAt : new Date().toISOString(),
+                user.userId
+              )
               .run();
             applied++;
           }
         } else if (m.entityType === 'audit_log' && m.operation === 'upsert') {
-          if (p.ownerId !== user.userId) continue;
+          if (p.ownerId !== user.userId || !isSafeString(p.id, 64) || !isSafeString(p.tripId, 64)) continue;
           const ownedTrip = await env.DB.prepare('SELECT id FROM trips WHERE id = ? AND owner_id = ?')
             .bind(p.tripId, user.userId)
             .first();
@@ -895,8 +1077,17 @@ export default {
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
           )
             .bind(
-              p.id, p.tripId, user.userId, p.timestamp, user.userId, p.userName, p.actionType, p.targetType,
-              p.targetId, p.summary, p.previousValue ? JSON.stringify(p.previousValue) : null,
+              p.id,
+              p.tripId,
+              user.userId,
+              isSafeString(p.timestamp, 40) ? p.timestamp : new Date().toISOString(),
+              user.userId,
+              isSafeString(p.userName, 80) ? p.userName : user.displayName,
+              isSafeString(p.actionType, 40) ? p.actionType : 'trip_updated',
+              isSafeString(p.targetType, 32) ? p.targetType : 'trip',
+              isSafeString(p.targetId, 64) ? p.targetId : p.tripId,
+              isSafeString(p.summary, 400) ? p.summary : '',
+              p.previousValue ? JSON.stringify(p.previousValue) : null,
               p.newValue ? JSON.stringify(p.newValue) : null
             )
             .run();
@@ -919,7 +1110,7 @@ export default {
               'Database tables are missing or outdated. Apply worker/schema.sql to your Cloudflare D1 database.',
           },
           500,
-          { allowPublicCors: isViewerRoute, noStore: true }
+          { allowPublicCors: isPublicRoute, noStore: true }
         );
       }
       return json(
@@ -927,7 +1118,7 @@ export default {
         env,
         { error: 'Unexpected server error while contacting the database.' },
         500,
-        { allowPublicCors: isViewerRoute, noStore: true }
+        { allowPublicCors: isPublicRoute, noStore: true }
       );
     }
   },

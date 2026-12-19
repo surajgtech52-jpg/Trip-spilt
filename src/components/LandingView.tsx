@@ -22,11 +22,13 @@ import type {
   TripRecord,
 } from '../shared/types';
 import { AuthModal } from './AuthModal';
+import { PWAInstallButton } from './PWAInstallButton';
 import { MemberAvatar, TripIcon, TripSplitLogo } from './uiPrimitives';
 
 interface LandingViewProps {
   session: AuthSession | null;
   isOnline: boolean;
+  needsCloudReauth: boolean;
   trips: TripRecord[];
   tripSummariesById: Record<string, TripComputedSummary>;
   onSignIn: (params: { email: string; password: string; honeypot: string }) => Promise<void>;
@@ -54,6 +56,7 @@ interface LandingViewProps {
 export function LandingView({
   session,
   isOnline,
+  needsCloudReauth,
   trips,
   tripSummariesById,
   onSignIn,
@@ -157,7 +160,7 @@ export function LandingView({
     setJoinError(null);
     const trimmed = viewerCodeInput.trim();
     if (!trimmed) {
-      setJoinError('Enter a Viewer Code or Trip ID.');
+      setJoinError('Enter a Share Code.');
       return;
     }
     setJoining(true);
@@ -199,6 +202,7 @@ export function LandingView({
                 <span className="hidden sm:inline">Offline</span>
               </span>
             )}
+            <PWAInstallButton />
             <button
               type="button"
               onClick={onToggleDarkMode}
@@ -252,18 +256,37 @@ export function LandingView({
                     </span>
                   </span>
                   <span className="font-body text-[12px] text-on-surface-variant">
-                    {session.provider === 'd1' ? 'Cloud synced' : 'Saved on this device'}
+                    {needsCloudReauth
+                      ? 'Sign in again to sync online'
+                      : session.provider === 'd1'
+                        ? 'Cloud synced'
+                        : 'Saved on this device'}
                   </span>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => void onSignOut()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-low text-on-surface font-label text-[12px] hover:bg-surface-container transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-              >
-                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Sign Out</span>
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                {needsCloudReauth && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthInitialTab('login');
+                      setAuthMessage('Sign in again to sync your trips and Share Codes.');
+                      setAuthModalOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary font-label text-[12px] hover:bg-tertiary ts-btn cursor-pointer whitespace-nowrap"
+                  >
+                    Sign In
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void onSignOut()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-low text-on-surface font-label text-[12px] hover:bg-surface-container transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                >
+                  <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
             </>
           ) : (
             <>
@@ -472,7 +495,7 @@ export function LandingView({
 
               <form onSubmit={handleJoinSubmit} className="flex items-stretch gap-2">
                 <label className="flex-1 flex flex-col">
-                  <span className="sr-only">Viewer Code or Trip ID</span>
+                  <span className="sr-only">Share Code</span>
                   <input
                     ref={joinInputRef}
                     type="text"
@@ -557,7 +580,7 @@ export function LandingView({
                                   </div>
                                 )}
                                 <span className="font-mono text-[11px] text-on-surface-variant">
-                                  {trip.viewerCode ?? 'Local'}
+                                  {trip.viewerCode ?? 'Local only'}
                                   {' · '}
                                   {memberCount} {memberCount === 1 ? 'member' : 'members'}
                                 </span>

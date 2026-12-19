@@ -26,6 +26,11 @@ interface TripShellProps {
   mode: AppMode;
   activeRoute: RouteView;
   isOnline: boolean;
+  isDatabaseConnected: boolean;
+  needsCloudReauth: boolean;
+  viewerSource: 'remote_d1' | 'local_db' | null;
+  isRefreshingViewer: boolean;
+  onRefreshViewer: () => void;
   pendingSyncCount: number;
   isSyncing: boolean;
   onNavigate: (route: RouteView) => void;
@@ -50,6 +55,11 @@ export function TripShell({
   mode,
   activeRoute,
   isOnline,
+  isDatabaseConnected,
+  needsCloudReauth,
+  viewerSource,
+  isRefreshingViewer,
+  onRefreshViewer,
   pendingSyncCount,
   isSyncing,
   onNavigate,
@@ -142,14 +152,32 @@ export function TripShell({
         {/* Bottom Trip Info & Sync Controls */}
         <div className="flex flex-col gap-2.5 pt-4 border-t border-outline-variant/60">
           {isViewer ? (
-            <div className="flex items-center gap-2 bg-surface-container-low rounded-xl px-3 py-2.5">
-              <Eye className="w-4 h-4 text-on-surface-variant shrink-0" aria-hidden="true" />
-              <div className="flex flex-col min-w-0">
-                <span className="font-label text-[12px] text-on-surface">View only</span>
-                <span className="font-mono text-[11px] text-on-surface-variant break-all">
-                  {trip.viewerCode ?? trip.id}
-                </span>
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2 bg-surface-container-low rounded-xl px-3 py-2.5">
+                <Eye className="w-4 h-4 text-on-surface-variant shrink-0" aria-hidden="true" />
+                <div className="flex flex-col min-w-0">
+                  <span className="font-label text-[12px] text-on-surface">
+                    View only {viewerSource === 'remote_d1' ? '· Live' : '· This device'}
+                  </span>
+                  <span className="font-mono text-[11px] text-on-surface-variant break-all">
+                    {trip.viewerCode ?? 'Local'}
+                  </span>
+                </div>
               </div>
+              {viewerSource === 'remote_d1' && (
+                <button
+                  type="button"
+                  onClick={onRefreshViewer}
+                  disabled={isRefreshingViewer || !isOnline}
+                  className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-[12px] font-label text-on-surface disabled:opacity-50 ts-btn cursor-pointer"
+                >
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 shrink-0 ${isRefreshingViewer ? 'animate-spin' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span>{isRefreshingViewer ? 'Refreshing...' : 'Refresh'}</span>
+                </button>
+              )}
             </div>
           ) : (
             <div className="flex flex-col gap-2">
@@ -160,7 +188,9 @@ export function TripShell({
                   className="flex items-center justify-between gap-2 bg-surface-container-low hover:bg-surface-container rounded-xl px-3 py-2.5 transition-colors cursor-pointer text-left"
                 >
                   <div className="flex flex-col min-w-0">
-                    <span className="text-[11px] text-on-surface-variant">Share Code</span>
+                    <span className="text-[11px] text-on-surface-variant">
+                      {trip.viewerCodeVerifiedRemote ? 'Share Code · Live' : 'Demo Code · Local'}
+                    </span>
                     <span className="font-mono text-[13px] text-on-surface font-medium break-all">
                       {trip.viewerCode}
                     </span>
@@ -171,10 +201,14 @@ export function TripShell({
                 <button
                   type="button"
                   onClick={onAssignViewerCode}
-                  disabled={!isOnline}
-                  className="w-full py-2.5 px-3 rounded-xl bg-surface-container-low text-on-surface font-label text-[12px] hover:bg-surface-container disabled:opacity-50 ts-btn cursor-pointer"
+                  disabled={!isOnline || !isDatabaseConnected}
+                  className="w-full py-2.5 px-3 rounded-xl bg-surface-container-low text-on-surface font-label text-[12px] hover:bg-surface-container disabled:opacity-55 ts-btn cursor-pointer"
                 >
-                  {isOnline ? 'Get Share Code' : 'Need internet'}
+                  {!isOnline
+                    ? 'Need internet for Code'
+                    : !isDatabaseConnected
+                      ? 'Connect DB for Code'
+                      : 'Get Share Code'}
                 </button>
               )}
 
@@ -194,9 +228,11 @@ export function TripShell({
                       ? 'Saving...'
                       : !isOnline
                         ? 'Offline'
-                        : pendingSyncCount > 0
-                          ? `${pendingSyncCount} not synced`
-                          : 'Saved'}
+                        : needsCloudReauth
+                          ? 'Sign in to sync'
+                          : pendingSyncCount > 0
+                            ? `${pendingSyncCount} not synced`
+                            : 'Saved'}
                   </span>
                 </span>
                 <RefreshCw
@@ -245,12 +281,15 @@ export function TripShell({
                 <div className="flex items-center flex-wrap gap-1.5 text-[12px] text-on-surface-variant min-w-0">
                   <button
                     type="button"
-                    onClick={trip.viewerCode ? onShareViewer : onAssignViewerCode}
-                    className="inline-flex items-center gap-1 font-mono text-[12px] hover:text-on-surface transition-colors cursor-pointer"
-                    title={trip.viewerCode ? 'Tap to copy share code' : 'Tap to get share code'}
+                    onClick={trip.viewerCode ? onShareViewer : isViewer ? undefined : onAssignViewerCode}
+                    disabled={!trip.viewerCode && isViewer}
+                    className="inline-flex items-center gap-1 font-mono text-[12px] hover:text-on-surface disabled:cursor-default transition-colors cursor-pointer"
+                    title={trip.viewerCode ? 'Tap to copy Share Code' : 'Connect online & database for Share Code'}
                   >
-                    <span>{trip.viewerCode ?? 'This phone'}</span>
-                    <Copy className="w-3 h-3 sm:hidden opacity-70" aria-hidden="true" />
+                    <span>{trip.viewerCode ?? 'No code yet'}</span>
+                    {trip.viewerCode && (
+                      <Copy className="w-3 h-3 sm:hidden opacity-70" aria-hidden="true" />
+                    )}
                   </button>
                   {isViewer && (
                     <>
@@ -290,6 +329,22 @@ export function TripShell({
                 </>
               )}
 
+              {isViewer && viewerSource === 'remote_d1' && (
+                <button
+                  type="button"
+                  onClick={onRefreshViewer}
+                  disabled={isRefreshingViewer || !isOnline}
+                  aria-label="Refresh shared trip"
+                  title="Refresh"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-container-lowest ts-card text-on-surface flex items-center justify-center hover:bg-surface-container-low disabled:opacity-40 ts-btn cursor-pointer"
+                >
+                  <RefreshCw
+                    className={`w-[16px] h-[16px] ${isRefreshingViewer ? 'animate-spin' : ''}`}
+                    aria-hidden="true"
+                  />
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={onToggleDarkMode}
@@ -314,7 +369,7 @@ export function TripShell({
                 >
                   <Copy className="w-[17px] h-[17px]" aria-hidden="true" />
                 </button>
-              ) : (
+              ) : !isViewer || trip.viewerCode ? (
                 <button
                   type="button"
                   onClick={trip.viewerCode ? onShareViewer : onAssignViewerCode}
@@ -324,7 +379,7 @@ export function TripShell({
                 >
                   <Share2 className="w-[17px] h-[17px]" aria-hidden="true" />
                 </button>
-              )}
+              ) : null}
 
               {!isViewer && (
                 <button

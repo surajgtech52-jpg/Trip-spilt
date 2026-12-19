@@ -352,10 +352,13 @@
     animation: ts-soft-pulse 1.8s ease-in-out infinite;
   }
 
-  /* Signature green TripSplit brand emblem */
+  /* TripSplit brand emblem */
   .ts-brand-mark {
-    background-image: linear-gradient(135deg, #22C55E 0%, #15803D 100%);
-    box-shadow: var(--shadow-brand);
+    background-color: #161B21;
+    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.38);
+  }
+  .dark .ts-brand-mark {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 6px 16px -4px rgba(0, 0, 0, 0.55);
   }
 
   /* Smooth focus ring upgrade for form inputs */

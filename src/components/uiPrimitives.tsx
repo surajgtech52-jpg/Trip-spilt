@@ -3,7 +3,6 @@ import {
   Car,
   Coffee,
   Compass,
-  GitFork,
   Home,
   Mountain,
   Receipt,
@@ -23,23 +22,22 @@ export function TripSplitLogo({
 }) {
   const boxClass =
     size === 'sm'
-      ? 'w-9 h-9 rounded-xl'
+      ? 'w-9 h-9 rounded-[11px]'
       : size === 'lg'
-        ? 'w-12 h-12 rounded-2xl'
-        : 'w-11 h-11 rounded-2xl';
-  const iconClass =
-    size === 'sm'
-      ? 'w-[18px] h-[18px]'
-      : size === 'lg'
-        ? 'w-6 h-6'
-        : 'w-5 h-5';
+        ? 'w-12 h-12 rounded-[14px]'
+        : 'w-11 h-11 rounded-[13px]';
 
   return (
     <div
-      className={`${boxClass} ts-brand-mark text-white flex items-center justify-center shrink-0 select-none ${className}`}
+      className={`${boxClass} ts-brand-mark relative overflow-hidden flex items-center justify-center shrink-0 select-none ${className}`}
       aria-hidden="true"
     >
-      <GitFork className={iconClass} strokeWidth={2.25} />
+      <img
+        src="/assets/aistudio/tripsplit_app_logo_fbcae163.jpeg"
+        alt=""
+        draggable={false}
+        className="w-full h-full object-cover scale-[2.08] pointer-events-none select-none"
+      />
     </div>
   );
 }

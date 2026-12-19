@@ -332,7 +332,7 @@ export function ExpenseFormView({
             </h1>
           </div>
           <span className="font-mono text-[12px] text-on-surface bg-surface-container-lowest shadow-sm px-3.5 py-1.5 rounded-full shrink-0">
-            {trip.viewerCode ?? trip.id}
+            {trip.viewerCode ?? 'Local'}
           </span>
         </div>
       </header>

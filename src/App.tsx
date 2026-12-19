@@ -636,7 +636,10 @@ export default function App() {
   }
 
   async function handleTriggerSync() {
-    if (!session) return;
+    if (!session) {
+      showToast('Sign in with a cloud account to sync updates.', 'error');
+      return;
+    }
     if (needsCloudReauth) {
       setShowReauthModal(true);
       return;
@@ -905,7 +908,18 @@ export default function App() {
           )}
 
           {route === 'activity-log' && (
-            <ActivityLogView auditLogs={activeSnapshot.auditLogs} />
+            <ActivityLogView
+              auditLogs={activeSnapshot.auditLogs}
+              mode={mode}
+              isOnline={isOnline}
+              isDatabaseConnected={isD1SyncConfigured() && session?.provider === 'd1'}
+              needsCloudReauth={needsCloudReauth}
+              pendingSyncCount={pendingSyncCount}
+              isSyncing={isSyncing}
+              isRefreshingViewer={isRefreshingViewer}
+              onSyncNow={() => void handleTriggerSync()}
+              onRefreshViewer={() => void handleRefreshViewerTrip()}
+            />
           )}
         </div>
       </TripShell>

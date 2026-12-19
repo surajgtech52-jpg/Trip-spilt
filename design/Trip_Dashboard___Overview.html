@@ -1,0 +1,477 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lonavala Weekend — TripSplit Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="6381a9a454c294db===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#16181D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCFCE7',
+        'on-primary-container': '#14532D',
+        'secondary': '#15803D',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F5F5F7',
+        'on-secondary-container': '#16181D',
+        'tertiary': '#272A32',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#E0E7FF',
+        'on-tertiary-container': '#1E1B4B',
+        'error': '#BE123C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFE4E6',
+        'on-error-container': '#881337',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'background': '#EFEFF1',
+        'on-background': '#111315',
+        'surface': '#EFEFF1',
+        'on-surface': '#111315',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F5F5F7',
+        'surface-container': '#E5E7EB',
+        'surface-container-high': '#D1D5DB',
+        'on-surface-variant': '#676D7B',
+        'outline': '#8E929B',
+        'outline-variant': '#E4E4E7',
+        'inverse-surface': '#16181D',
+        'inverse-on-surface': '#FFFFFF',
+        'inverse-primary': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '10px',
+        'DEFAULT': '14px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col md:flex-row">
+    <!-- Desktop Left Sidebar -->
+    <aside class="hidden md:flex md:flex-col md:w-60 md:shrink-0 bg-surface-container-lowest p-gutter-lg justify-between min-h-screen sticky top-0 shadow-sm">
+      <div class="flex flex-col gap-section">
+        <a href="../landing/Landing.html" class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">call_split</span>
+          </div>
+          <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">TripSplit</span>
+        </a>
+
+        <nav aria-label="Trip navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../dashboard/TripDashboard.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Overview</span>
+          </a>
+          <a href="#expenses-feed" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container-low font-label text-label-md">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-md">Expenses</span>
+          </a>
+          <a href="../member-detail/MemberBreakdown.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container-low font-label text-label-md">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+            <span data-design-text-token="label-md">Members</span>
+          </a>
+          <a href="../settle-up/SettleUpActivity.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container-low font-label text-label-md">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-md">Settle Up</span>
+          </a>
+          <a href="../settle-up/SettleUpActivity.html#activity-log" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container-low font-label text-label-md">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">history</span>
+            <span data-design-text-token="label-md">Activity Log</span>
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header (Reference Image Style: Bold Display Title + Two Circular White Icon Buttons) -->
+      <header class="sticky top-0 z-30 bg-surface/95 px-page-margin pt-gutter-lg pb-gutter-sm">
+        <div class="max-w-2xl mx-auto flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <a href="../landing/Landing.html" aria-label="Back to trips" class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-sm hover:bg-surface-container-low flex items-center justify-center text-on-surface shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+            </a>
+            <div class="flex flex-col min-w-0">
+              <h1 class="font-display text-headline-lg text-on-surface truncate" data-design-text-token="headline-lg">Lonavala</h1>
+              <span class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">LNV-2026</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <button type="button" id="share-trip-btn" aria-label="Share Trip ID" class="w-11 h-11 rounded-full bg-surface-container-lowest shadow-sm text-on-surface flex items-center justify-center hover:bg-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">share</span>
+            </button>
+            <a href="../add-expense/AddEditExpense.html" aria-label="Add Expense" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="w-11 h-11 rounded-full bg-surface-container-lowest shadow-sm text-on-surface flex items-center justify-center hover:bg-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add</span>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 w-full max-w-2xl mx-auto px-page-margin pt-gutter-sm pb-28 md:pb-gutter-xl flex flex-col gap-section">
+        <!-- Hero Trip Calendar & KPI Card (Modeled directly after the Reference Calendar Card) -->
+        <section aria-label="Trip financial summary" class="bg-surface-container-lowest rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Dec 2026</span>
+            <a href="../member-detail/MemberBreakdown.html" class="inline-flex items-center gap-gutter-xs font-body text-body-sm text-on-surface hover:text-on-surface-variant">
+              <span data-design-text-token="body-sm">4 Members</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>
+            </a>
+          </div>
+
+          <!-- Circular Member & Trip Day Strip (Reference Calendar Grid Aesthetic) -->
+          <div class="grid grid-cols-7 gap-gutter-xs text-center">
+            <span class="font-label text-label-sm text-on-surface-variant pb-gutter-xs">M</span>
+            <span class="font-label text-label-sm text-on-surface-variant pb-gutter-xs">T</span>
+            <span class="font-label text-label-sm text-on-surface-variant pb-gutter-xs">W</span>
+            <span class="font-label text-label-sm text-on-surface-variant pb-gutter-xs">T</span>
+            <span class="font-label text-label-sm text-on-surface-variant pb-gutter-xs">F</span>
+            <span class="font-label text-label-sm text-on-surface-variant pb-gutter-xs">S</span>
+            <span class="font-label text-label-sm text-on-surface-variant pb-gutter-xs">S</span>
+
+            <div class="flex flex-col items-center gap-0.5">
+              <span class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center font-label text-label-md">11</span>
+            </div>
+            <div class="flex flex-col items-center gap-0.5">
+              <span class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center font-label text-label-md">12</span>
+            </div>
+            <div class="flex flex-col items-center gap-0.5">
+              <span class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center font-label text-label-md">13</span>
+            </div>
+            <div class="flex flex-col items-center gap-0.5">
+              <span class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md">14</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+            </div>
+            <div class="flex flex-col items-center gap-0.5">
+              <span class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md font-bold">15</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+            </div>
+            <div class="flex flex-col items-center gap-0.5">
+              <span class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center font-label text-label-md">16</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+            </div>
+            <div class="flex flex-col items-center gap-0.5">
+              <span class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center font-label text-label-md">17</span>
+            </div>
+          </div>
+
+          <!-- 3 KPI Stats inside the Hero Card -->
+          <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-md border-t border-outline-variant/60">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Total Spend</span>
+              <span class="font-headline text-title-lg text-on-surface tabular-nums" data-design-text-token="title-lg">₹16,400</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Settled</span>
+              <span class="font-headline text-title-lg text-secondary tabular-nums" id="kpi-settled" data-design-text-token="title-lg">₹600</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Per Person</span>
+              <span class="font-headline text-title-lg text-on-surface tabular-nums" data-design-text-token="title-lg">₹4,100</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Category Spending Card -->
+        <section class="bg-surface-container-lowest rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Category Spending</h2>
+            <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">4 Expenses</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-on-surface font-label text-label-md" data-design-text-token="label-md">Stay (49%)</span>
+                <span class="text-on-surface tabular-nums font-label text-label-md" data-design-text-token="label-md">₹8,000</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-surface-container-low overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 49%;"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-on-surface font-label text-label-md" data-design-text-token="label-md">Activities (24%)</span>
+                <span class="text-on-surface tabular-nums font-label text-label-md" data-design-text-token="label-md">₹4,000</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-surface-container-low overflow-hidden">
+                <div class="h-full bg-secondary rounded-full" style="width: 24%;"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-on-surface font-label text-label-md" data-design-text-token="label-md">Food (15%)</span>
+                <span class="text-on-surface tabular-nums font-label text-label-md" data-design-text-token="label-md">₹2,400</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-surface-container-low overflow-hidden">
+                <div class="h-full bg-tertiary rounded-full" style="width: 15%;"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-on-surface font-label text-label-md" data-design-text-token="label-md">Travel (12%)</span>
+                <span class="text-on-surface tabular-nums font-label text-label-md" data-design-text-token="label-md">₹2,000</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-surface-container-low overflow-hidden">
+                <div class="h-full bg-outline rounded-full" style="width: 12%;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Who Owes Whom Smart Settlement Preview -->
+        <section class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between px-gutter-xs">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Who Owes Whom</h2>
+            <a href="../settle-up/SettleUpActivity.html" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface shrink-0" data-design-text-token="body-sm">2 Transfers</a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm bg-surface-container-lowest rounded-xl p-gutter-lg shadow-sm" data-settlement-row>
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-11 h-11 rounded-full bg-error-container text-on-error-container flex items-center justify-center font-label text-label-md shrink-0">R</span>
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Rahul → Priya</span>
+                  <span class="font-body text-body-sm text-error tabular-nums" data-design-text-token="body-sm">₹850 remaining</span>
+                </div>
+              </div>
+              <button type="button" onclick="markRowPaid(this, 850)" class="inline-flex items-center gap-gutter-xs bg-primary text-on-primary px-gutter-lg py-gutter-sm rounded-full font-label text-label-md hover:bg-tertiary transition-colors duration-state-change shrink-0">
+                <span data-design-text-token="label-md">Mark Paid</span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-sm bg-surface-container-lowest rounded-xl p-gutter-lg shadow-sm" data-settlement-row>
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-11 h-11 rounded-full bg-error-container text-on-error-container flex items-center justify-center font-label text-label-md shrink-0">V</span>
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Vedang → Suraj</span>
+                  <span class="font-body text-body-sm text-error tabular-nums" data-design-text-token="body-sm">₹2,100 remaining</span>
+                </div>
+              </div>
+              <button type="button" onclick="markRowPaid(this, 2100)" class="inline-flex items-center gap-gutter-xs bg-primary text-on-primary px-gutter-lg py-gutter-sm rounded-full font-label text-label-md hover:bg-tertiary transition-colors duration-state-change shrink-0">
+                <span data-design-text-token="label-md">Mark Paid</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Expenses & Activity Feed (Reference List Card Style: Circular Icon + Title + Avatar Stack + Dark Pill Amount) -->
+        <section id="expenses-feed" class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between px-gutter-xs">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Recent Expenses</h2>
+            <a href="../member-detail/MemberBreakdown.html" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">4 Expenses</a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-md">
+            <!-- Expense 1 -->
+            <article class="bg-surface-container-lowest rounded-xl p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-11 h-11 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_car</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <h3 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Highway Tolls &amp; Fuel</h3>
+                  <div class="flex items-center gap-gutter-xs">
+                    <div class="flex -space-x-1.5">
+                      <span class="w-5 h-5 rounded-full bg-primary text-on-primary border border-surface-container-lowest flex items-center justify-center text-[10px] font-label">S</span>
+                      <span class="w-5 h-5 rounded-full bg-surface-container text-on-surface border border-surface-container-lowest flex items-center justify-center text-[10px] font-label">V</span>
+                    </div>
+                    <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">Dec 14 · Suraj &amp; Vedang</p>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <a href="../add-expense/AddEditExpense.html" class="bg-primary text-on-primary px-gutter-md py-gutter-sm rounded-full font-label text-label-md tabular-nums hover:bg-tertiary transition-colors duration-state-change" data-design-text-token="label-md">₹2,000</a>
+                <button type="button" aria-label="Delete Highway Tolls and Fuel" class="w-8 h-8 rounded-full hover:bg-error-container flex items-center justify-center text-on-surface-variant hover:text-error">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Expense 2 -->
+            <article class="bg-surface-container-lowest rounded-xl p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-11 h-11 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">villa</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <h3 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Villa Stay (2 Nights)</h3>
+                  <div class="flex items-center gap-gutter-xs">
+                    <div class="flex -space-x-1.5">
+                      <span class="w-5 h-5 rounded-full bg-primary text-on-primary border border-surface-container-lowest flex items-center justify-center text-[10px] font-label">S</span>
+                      <span class="w-5 h-5 rounded-full bg-surface-container text-on-surface border border-surface-container-lowest flex items-center justify-center text-[10px] font-label">V</span>
+                    </div>
+                    <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">Dec 14 · Suraj &amp; Vedang</p>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <a href="../add-expense/AddEditExpense.html" class="bg-primary text-on-primary px-gutter-md py-gutter-sm rounded-full font-label text-label-md tabular-nums hover:bg-tertiary transition-colors duration-state-change" data-design-text-token="label-md">₹8,000</a>
+                <button type="button" aria-label="Delete Villa Stay" class="w-8 h-8 rounded-full hover:bg-error-container flex items-center justify-center text-on-surface-variant hover:text-error">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Expense 3 -->
+            <article class="bg-surface-container-lowest rounded-xl p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-11 h-11 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">confirmation_number</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <h3 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Della Adventure Passes</h3>
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="w-5 h-5 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center text-[10px] font-label">P</span>
+                    <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">Dec 15 · Priya</p>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <a href="../add-expense/AddEditExpense.html" class="bg-primary text-on-primary px-gutter-md py-gutter-sm rounded-full font-label text-label-md tabular-nums hover:bg-tertiary transition-colors duration-state-change" data-design-text-token="label-md">₹4,000</a>
+                <button type="button" aria-label="Delete Della Adventure Passes" class="w-8 h-8 rounded-full hover:bg-error-container flex items-center justify-center text-on-surface-variant hover:text-error">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Expense 4 -->
+            <article class="bg-surface-container-lowest rounded-xl p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-11 h-11 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <h3 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Sunset Cafe Dinner</h3>
+                  <div class="flex items-center gap-gutter-xs">
+                    <div class="flex -space-x-1.5">
+                      <span class="w-5 h-5 rounded-full bg-error-container text-on-error-container border border-surface-container-lowest flex items-center justify-center text-[10px] font-label">R</span>
+                      <span class="w-5 h-5 rounded-full bg-primary-container text-on-primary-container border border-surface-container-lowest flex items-center justify-center text-[10px] font-label">P</span>
+                    </div>
+                    <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">Dec 15 · Rahul &amp; Priya</p>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <a href="../add-expense/AddEditExpense.html" class="bg-primary text-on-primary px-gutter-md py-gutter-sm rounded-full font-label text-label-md tabular-nums hover:bg-tertiary transition-colors duration-state-change" data-design-text-token="label-md">₹2,400</a>
+                <button type="button" aria-label="Delete Sunset Cafe Dinner" class="w-8 h-8 rounded-full hover:bg-error-container flex items-center justify-center text-on-surface-variant hover:text-error">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Signature Dark Docked Mobile Bottom Navigation Bar (Reference Image Component) -->
+    <nav aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-inverse-surface text-inverse-on-surface rounded-t-xl px-gutter-md py-gutter-md shadow-lg">
+      <div class="flex items-center justify-between max-w-md mx-auto">
+        <a href="../dashboard/TripDashboard.html" class="inline-flex items-center gap-gutter-xs bg-surface-container-lowest text-on-surface px-gutter-lg py-gutter-sm rounded-full font-label text-label-md">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-md">Overview</span>
+        </a>
+        <a href="#expenses-feed" aria-label="Expenses" class="w-10 h-10 rounded-full flex items-center justify-center text-inverse-on-surface/70 hover:text-inverse-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">receipt_long</span>
+        </a>
+        <a href="../member-detail/MemberBreakdown.html" aria-label="Members" class="w-10 h-10 rounded-full flex items-center justify-center text-inverse-on-surface/70 hover:text-inverse-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">group</span>
+        </a>
+        <a href="../settle-up/SettleUpActivity.html" aria-label="Settle Up" class="w-10 h-10 rounded-full flex items-center justify-center text-inverse-on-surface/70 hover:text-inverse-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">payments</span>
+        </a>
+        <a href="../settle-up/SettleUpActivity.html#activity-log" aria-label="Activity" class="w-10 h-10 rounded-full flex items-center justify-center text-inverse-on-surface/70 hover:text-inverse-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">history</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    var settledTotal = 600;
+    function markRowPaid(btn, amount) {
+      if (btn.dataset.paid === 'true') return;
+      btn.dataset.paid = 'true';
+      btn.className = 'inline-flex items-center gap-gutter-xs bg-primary-container text-on-primary-container px-gutter-lg py-gutter-sm rounded-full font-label text-label-md shrink-0';
+      btn.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span><span data-design-text-token="label-md">Paid</span>';
+      settledTotal += amount;
+      var kpi = document.getElementById('kpi-settled');
+      if (kpi) kpi.textContent = '₹' + settledTotal.toLocaleString('en-IN');
+    }
+  </script>
+
+
+</body></html>

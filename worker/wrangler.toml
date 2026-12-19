@@ -1,0 +1,12 @@
+name = "tripsplit-api"
+main = "index.ts"
+compatibility_date = "2025-12-01"
+
+[vars]
+# Comma-separated exact origins allowed for authenticated requests
+ALLOWED_ORIGIN = "http://localhost:3000,https://ais-dev-34fzezpjvnhyv5g5q6f2yu-396946656647.asia-northeast1.run.app,https://ais-pre-34fzezpjvnhyv5g5q6f2yu-396946656647.asia-northeast1.run.app"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tripspilt"
+database_id = "4eebdbec-7842-497f-925a-e21c5b0ded8e"

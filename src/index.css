@@ -1,0 +1,382 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Crisp White + Neutral Slate + Restrained TripSplit Green Accent (60-30-10) */
+  --color-primary: #0F172A;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #DCFCE7;
+  --color-on-primary-container: #14532D;
+  --color-secondary: #15803D;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #F0FDF4;
+  --color-on-secondary-container: #14532D;
+  --color-tertiary: #1E293B;
+  --color-on-tertiary: #FFFFFF;
+  --color-tertiary-container: #D1FAE5;
+  --color-on-tertiary-container: #065F46;
+  --color-accent: #16A34A;
+  --color-on-accent: #FFFFFF;
+  --color-accent-soft: #F0FDF4;
+  --color-error: #E11D48;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFE4E6;
+  --color-on-error-container: #9F1239;
+  --color-warning: #D97706;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FEF3C7;
+  --color-on-warning-container: #92400E;
+
+  /* Clean neutral white & slate canvas */
+  --color-background: #F8FAFC;
+  --color-on-background: #0F172A;
+  --color-surface: #F8FAFC;
+  --color-on-surface: #0F172A;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #F1F5F9;
+  --color-surface-container: #E2E8F0;
+  --color-surface-container-high: #CBD5E1;
+  --color-on-surface-variant: #64748B;
+  --color-outline: #94A3B8;
+  --color-outline-variant: #E2E8F0;
+  --color-inverse-surface: #0F172A;
+  --color-inverse-on-surface: #F8FAFC;
+  --color-inverse-primary: #86EFAC;
+
+  /* 2+1 Typography Pairing: Plus Jakarta Sans + DM Sans + JetBrains Mono */
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-headline: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-title: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-label: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+
+  /* Soft clean elevation shadows */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -10px rgba(15, 23, 42, 0.07);
+  --shadow-card-hover: 0 2px 6px rgba(15, 23, 42, 0.06), 0 12px 28px -10px rgba(15, 23, 42, 0.12);
+  --shadow-floating: 0 12px 32px -6px rgba(15, 23, 42, 0.22), 0 4px 10px -4px rgba(15, 23, 42, 0.1);
+  --shadow-brand: 0 6px 16px -4px rgba(21, 128, 61, 0.34);
+}
+
+/* Complete dark mode semantic token overrides (prevents split-brain contrast bugs) */
+.dark {
+  color-scheme: dark;
+  --color-primary: #F8FAFC;
+  --color-on-primary: #0F172A;
+  --color-primary-container: rgba(34, 197, 94, 0.18);
+  --color-on-primary-container: #86EFAC;
+  --color-secondary: #4ADE80;
+  --color-on-secondary: #052E16;
+  --color-secondary-container: rgba(34, 197, 94, 0.14);
+  --color-on-secondary-container: #86EFAC;
+  --color-tertiary: #E2E8F0;
+  --color-on-tertiary: #0F172A;
+  --color-tertiary-container: rgba(16, 185, 129, 0.16);
+  --color-on-tertiary-container: #6EE7B7;
+  --color-accent: #4ADE80;
+  --color-on-accent: #052E16;
+  --color-accent-soft: rgba(34, 197, 94, 0.12);
+  --color-error: #FB7185;
+  --color-on-error: #4C0519;
+  --color-error-container: rgba(244, 63, 94, 0.18);
+  --color-on-error-container: #FDA4AF;
+  --color-warning: #FBBF24;
+  --color-on-warning: #451A03;
+  --color-warning-container: rgba(245, 158, 11, 0.18);
+  --color-on-warning-container: #FCD34D;
+
+  --color-background: #0B1120;
+  --color-on-background: #F1F5F9;
+  --color-surface: #0B1120;
+  --color-on-surface: #F1F5F9;
+  --color-surface-container-lowest: #141C2E;
+  --color-surface-container-low: #1E293B;
+  --color-surface-container: #293548;
+  --color-surface-container-high: #334155;
+  --color-on-surface-variant: #94A3B8;
+  --color-outline: #64748B;
+  --color-outline-variant: #263244;
+  --color-inverse-surface: #1E293B;
+  --color-inverse-on-surface: #F8FAFC;
+  --color-inverse-primary: #0F172A;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -10px rgba(0, 0, 0, 0.5);
+  --shadow-card-hover: 0 2px 8px rgba(0, 0, 0, 0.45), 0 14px 32px -10px rgba(0, 0, 0, 0.6);
+  --shadow-floating: 0 16px 40px -8px rgba(0, 0, 0, 0.65), 0 4px 12px -4px rgba(0, 0, 0, 0.4);
+  --shadow-brand: 0 6px 18px -4px rgba(34, 197, 94, 0.35);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* =====================================================================
+   Compositor-only Motion System (transform, opacity, filter)
+   Curves: crisp decelerating settle cubic-bezier(0.16, 1, 0.3, 1)
+   ===================================================================== */
+
+@keyframes ts-view-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ts-card-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ts-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ts-modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ts-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ts-bar-grow-left {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ts-bar-grow-right {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ts-soft-pulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes ts-panel-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@layer utilities {
+  /* Ultra-clean subtle ambient background (white-first, zero green flood) */
+  .ts-ambient-bg {
+    background-image:
+      radial-gradient(720px 320px at 14% -6%, rgba(15, 23, 42, 0.03), transparent 70%),
+      radial-gradient(560px 260px at 88% 0%, rgba(22, 163, 74, 0.045), transparent 70%);
+  }
+  .dark .ts-ambient-bg {
+    background-image:
+      radial-gradient(720px 320px at 14% -6%, rgba(56, 189, 248, 0.06), transparent 70%),
+      radial-gradient(560px 260px at 88% 0%, rgba(34, 197, 94, 0.07), transparent 70%);
+  }
+
+  /* Refined surface shadows */
+  .ts-card {
+    box-shadow: var(--shadow-card);
+  }
+
+  .ts-card-interactive {
+    box-shadow: var(--shadow-card);
+    transition:
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 180ms ease;
+  }
+  .ts-card-interactive:hover {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  /* Tactile button press feedback */
+  .ts-btn {
+    transition:
+      transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 160ms ease,
+      color 160ms ease,
+      box-shadow 180ms ease,
+      opacity 160ms ease;
+  }
+  .ts-btn:active:not(:disabled) {
+    transform: scale(0.965);
+  }
+
+  /* Smooth route & tab transition */
+  .ts-view-enter {
+    animation: ts-view-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Staggered card cascade */
+  .ts-rise-1 {
+    animation: ts-card-rise 380ms cubic-bezier(0.16, 1, 0.3, 1) 20ms both;
+  }
+  .ts-rise-2 {
+    animation: ts-card-rise 400ms cubic-bezier(0.16, 1, 0.3, 1) 70ms both;
+  }
+  .ts-rise-3 {
+    animation: ts-card-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+  }
+  .ts-rise-4 {
+    animation: ts-card-rise 440ms cubic-bezier(0.16, 1, 0.3, 1) 170ms both;
+  }
+
+  /* Accordion / inline panel smooth reveal */
+  .ts-panel-reveal {
+    animation: ts-panel-reveal 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* CSS Grid smooth collapse container */
+  .ts-accordion {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 280ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 220ms ease;
+  }
+  .ts-accordion[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .ts-accordion > div {
+    overflow: hidden;
+  }
+
+  /* Modal & toast */
+  .ts-backdrop-in {
+    animation: ts-backdrop-in 200ms ease both;
+  }
+  .ts-modal-in {
+    animation: ts-modal-in 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .ts-toast-in {
+    animation: ts-toast-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Balance & category bar growth */
+  .ts-bar-right {
+    transform-origin: left center;
+    animation: ts-bar-grow-right 520ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+  }
+  .ts-bar-left {
+    transform-origin: right center;
+    animation: ts-bar-grow-left 520ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+  }
+
+  .ts-soft-pulse {
+    animation: ts-soft-pulse 1.8s ease-in-out infinite;
+  }
+
+  /* Signature green TripSplit brand emblem */
+  .ts-brand-mark {
+    background-image: linear-gradient(135deg, #22C55E 0%, #15803D 100%);
+    box-shadow: var(--shadow-brand);
+  }
+
+  /* Smooth focus ring upgrade for form inputs */
+  .ts-input {
+    transition:
+      box-shadow 160ms ease,
+      background-color 160ms ease;
+  }
+  .ts-input:focus {
+    background-color: var(--color-surface-container-lowest);
+    box-shadow: 0 0 0 2px var(--color-accent);
+    outline: none;
+  }
+}
+
+/* Respect reduced motion preferences globally */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

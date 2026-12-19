@@ -1,0 +1,414 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Breakdown — TripSplit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="6381a9a454c294db===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#16181D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCFCE7',
+        'on-primary-container': '#14532D',
+        'secondary': '#15803D',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F5F5F7',
+        'on-secondary-container': '#16181D',
+        'tertiary': '#272A32',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#E0E7FF',
+        'on-tertiary-container': '#1E1B4B',
+        'error': '#BE123C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFE4E6',
+        'on-error-container': '#881337',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'background': '#EFEFF1',
+        'on-background': '#111315',
+        'surface': '#EFEFF1',
+        'on-surface': '#111315',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F5F5F7',
+        'surface-container': '#E5E7EB',
+        'surface-container-high': '#D1D5DB',
+        'on-surface-variant': '#676D7B',
+        'outline': '#8E929B',
+        'outline-variant': '#E4E4E7',
+        'inverse-surface': '#16181D',
+        'inverse-on-surface': '#FFFFFF',
+        'inverse-primary': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '10px',
+        'DEFAULT': '14px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col md:flex-row">
+    <!-- Desktop Left Sidebar -->
+    <aside class="hidden md:flex md:flex-col md:w-60 md:shrink-0 bg-surface-container-lowest p-gutter-lg justify-between min-h-screen sticky top-0 shadow-sm">
+      <div class="flex flex-col gap-section">
+        <a href="../landing/Landing.html" class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">call_split</span>
+          </div>
+          <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">TripSplit</span>
+        </a>
+
+        <nav aria-label="Trip navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../dashboard/TripDashboard.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container-low font-label text-label-md">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Overview</span>
+          </a>
+          <a href="../dashboard/TripDashboard.html#expenses-feed" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container-low font-label text-label-md">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-md">Expenses</span>
+          </a>
+          <a href="../member-detail/MemberBreakdown.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+            <span data-design-text-token="label-md">Members</span>
+          </a>
+          <a href="../settle-up/SettleUpActivity.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container-low font-label text-label-md">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-md">Settle Up</span>
+          </a>
+          <a href="../settle-up/SettleUpActivity.html#activity-log" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container-low font-label text-label-md">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">history</span>
+            <span data-design-text-token="label-md">Activity Log</span>
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Sticky Top Header -->
+      <header class="sticky top-0 z-30 bg-surface/95 px-page-margin pt-gutter-lg pb-gutter-sm">
+        <div class="max-w-2xl mx-auto flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <a href="../dashboard/TripDashboard.html" aria-label="Back to overview" class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-sm hover:bg-surface-container-low flex items-center justify-center text-on-surface shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+            </a>
+            <div class="flex flex-col min-w-0">
+              <h1 class="font-display text-headline-lg text-on-surface truncate" data-design-text-token="headline-lg">Members</h1>
+              <span class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">LNV-2026</span>
+            </div>
+          </div>
+
+          <a href="../add-expense/AddEditExpense.html" aria-label="Add Expense" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="w-11 h-11 rounded-full bg-surface-container-lowest shadow-sm text-on-surface flex items-center justify-center hover:bg-surface-container-low transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 w-full max-w-2xl mx-auto px-page-margin pt-gutter-sm pb-28 md:pb-gutter-xl flex flex-col gap-section">
+        <!-- Member Selector Pills -->
+        <section aria-label="Select member" class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs">
+          <button type="button" onclick="selectMember(&#39;Suraj&#39;)" data-member-chip="Suraj" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-primary text-on-primary shadow-sm font-label text-label-md shrink-0 transition-colors duration-state-change">
+            <span class="w-6 h-6 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center text-label-sm">S</span>
+            <span data-design-text-token="label-md">Suraj</span>
+          </button>
+          <button type="button" onclick="selectMember(&#39;Vedang&#39;)" data-member-chip="Vedang" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-lowest text-on-surface shadow-sm font-label text-label-md shrink-0 hover:bg-surface-container-low transition-colors duration-state-change">
+            <span class="w-6 h-6 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center text-label-sm">V</span>
+            <span data-design-text-token="label-md">Vedang</span>
+          </button>
+          <button type="button" onclick="selectMember(&#39;Rahul&#39;)" data-member-chip="Rahul" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-lowest text-on-surface shadow-sm font-label text-label-md shrink-0 hover:bg-surface-container-low transition-colors duration-state-change">
+            <span class="w-6 h-6 rounded-full bg-error-container text-on-error-container flex items-center justify-center text-label-sm">R</span>
+            <span data-design-text-token="label-md">Rahul</span>
+          </button>
+          <button type="button" onclick="selectMember(&#39;Priya&#39;)" data-member-chip="Priya" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-lowest text-on-surface shadow-sm font-label text-label-md shrink-0 hover:bg-surface-container-low transition-colors duration-state-change">
+            <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center text-label-sm">P</span>
+            <span data-design-text-token="label-md">Priya</span>
+          </button>
+        </section>
+
+        <!-- Selected User Hero Summary Card -->
+        <article class="bg-surface-container-lowest rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-md">
+              <div id="hero-avatar" class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-title-lg">S</div>
+              <div class="flex flex-col">
+                <h2 id="hero-name" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Suraj</h2>
+                <span id="hero-status" class="font-body text-body-sm text-secondary" data-design-text-token="body-sm">Owed money by the group</span>
+              </div>
+            </div>
+            <span id="hero-badge" class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Gets back</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-md border-t border-outline-variant">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Paid Upfront</span>
+              <span id="stat-paid" class="font-headline text-title-lg text-on-surface tabular-nums" data-design-text-token="title-lg">₹6,200</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Bill Share</span>
+              <span id="stat-share" class="font-headline text-title-lg text-on-surface tabular-nums" data-design-text-token="title-lg">₹4,100</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Net Balance</span>
+              <span id="stat-net" class="font-headline text-title-lg text-secondary tabular-nums" data-design-text-token="title-lg">+₹2,100</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tabbed Sections: Paid For | Split / Owed For -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-gutter-md">
+          <div role="tablist" aria-label="Member expense breakdown" class="grid grid-cols-2 bg-surface-container-lowest p-gutter-xs rounded-full shadow-sm">
+            <button role="tab" id="tab-paid-for" aria-selected="true" aria-controls="panel-paid-for" onclick="switchMemberTab(&#39;paid&#39;)" class="py-gutter-sm px-gutter-md rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Paid For (2)</span>
+            </button>
+            <button role="tab" id="tab-split-for" aria-selected="false" aria-controls="panel-split-for" onclick="switchMemberTab(&#39;split&#39;)" class="py-gutter-sm px-gutter-md rounded-full text-on-surface-variant font-label text-label-md hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Split / Owed For (4)</span>
+            </button>
+          </div>
+
+          <!-- Paid For Panel -->
+          <div role="tabpanel" id="panel-paid-for" aria-labelledby="tab-paid-for" class="flex flex-col gap-gutter-sm">
+            <article class="bg-surface-container-lowest rounded-xl p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">villa</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <h3 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Villa Stay (2 Nights)</h3>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Dec 14 · Total bill ₹8,000</span>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+                <span class="bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs rounded-full font-label text-label-md tabular-nums" data-design-text-token="label-md">+₹5,000</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">paid upfront</span>
+              </div>
+            </article>
+
+            <article class="bg-surface-container-lowest rounded-xl p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_car</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <h3 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Highway Tolls &amp; Fuel</h3>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Dec 14 · Total bill ₹2,000</span>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+                <span class="bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs rounded-full font-label text-label-md tabular-nums" data-design-text-token="label-md">+₹1,200</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">paid upfront</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Split / Owed For Panel -->
+          <div role="tabpanel" id="panel-split-for" aria-labelledby="tab-split-for" hidden class="flex flex-col gap-gutter-sm">
+            <article class="bg-surface-container-lowest rounded-xl p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">villa</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <h3 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Villa Stay (2 Nights)</h3>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">1/4 equal share of ₹8,000</span>
+                </div>
+              </div>
+              <span class="bg-primary text-on-primary px-gutter-md py-gutter-xs rounded-full font-label text-label-md tabular-nums shrink-0" data-design-text-token="label-md">₹2,000</span>
+            </article>
+
+            <article class="bg-surface-container-lowest rounded-xl p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hiking</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <h3 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Della Adventure Passes</h3>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">1/4 equal share of ₹4,000</span>
+                </div>
+              </div>
+              <span class="bg-primary text-on-primary px-gutter-md py-gutter-xs rounded-full font-label text-label-md tabular-nums shrink-0" data-design-text-token="label-md">₹1,000</span>
+            </article>
+
+            <article class="bg-surface-container-lowest rounded-xl p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <h3 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Sunset Cafe Dinner</h3>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">1/4 equal share of ₹2,400</span>
+                </div>
+              </div>
+              <span class="bg-primary text-on-primary px-gutter-md py-gutter-xs rounded-full font-label text-label-md tabular-nums shrink-0" data-design-text-token="label-md">₹600</span>
+            </article>
+
+            <article class="bg-surface-container-lowest rounded-xl p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_car</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <h3 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Highway Tolls &amp; Fuel</h3>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">1/4 equal share of ₹2,000</span>
+                </div>
+              </div>
+              <span class="bg-primary text-on-primary px-gutter-md py-gutter-xs rounded-full font-label text-label-md tabular-nums shrink-0" data-design-text-token="label-md">₹500</span>
+            </article>
+          </div>
+        </div>
+
+        <!-- Bottom Action Button -->
+        <a href="../settle-up/SettleUpActivity.html" id="record-settlement-cta" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-xl py-gutter-md rounded-full shadow-sm font-label text-label-lg hover:bg-tertiary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span>
+          <span id="record-settlement-label" data-design-text-token="label-lg">Record Settlement for Suraj</span>
+        </a>
+      </main>
+    </div>
+
+    <!-- Signature Dark Docked Mobile Bottom Navigation Bar -->
+    <nav aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-inverse-surface text-inverse-on-surface rounded-t-xl px-gutter-md py-gutter-md shadow-lg">
+      <div class="flex items-center justify-between max-w-md mx-auto">
+        <a href="../dashboard/TripDashboard.html" aria-label="Overview" class="w-10 h-10 rounded-full flex items-center justify-center text-inverse-on-surface/70 hover:text-inverse-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
+        </a>
+        <a href="../dashboard/TripDashboard.html#expenses-feed" aria-label="Expenses" class="w-10 h-10 rounded-full flex items-center justify-center text-inverse-on-surface/70 hover:text-inverse-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">receipt_long</span>
+        </a>
+        <a href="../member-detail/MemberBreakdown.html" class="inline-flex items-center gap-gutter-xs bg-surface-container-lowest text-on-surface px-gutter-lg py-gutter-sm rounded-full font-label text-label-md">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">group</span>
+          <span data-design-text-token="label-md">Members</span>
+        </a>
+        <a href="../settle-up/SettleUpActivity.html" aria-label="Settle Up" class="w-10 h-10 rounded-full flex items-center justify-center text-inverse-on-surface/70 hover:text-inverse-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">payments</span>
+        </a>
+        <a href="../settle-up/SettleUpActivity.html#activity-log" aria-label="Activity" class="w-10 h-10 rounded-full flex items-center justify-center text-inverse-on-surface/70 hover:text-inverse-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">history</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    var memberData = {
+      Suraj: { init: 'S', paid: '₹6,200', share: '₹4,100', net: '+₹2,100', positive: true, status: 'Owed money by the group', badge: 'Gets back' },
+      Vedang: { init: 'V', paid: '₹2,000', share: '₹4,100', net: '-₹2,100', positive: false, status: 'Owes money to Suraj', badge: 'Owes' },
+      Rahul: { init: 'R', paid: '₹3,250', share: '₹4,100', net: '-₹850', positive: false, status: 'Owes money to Priya', badge: 'Owes' },
+      Priya: { init: 'P', paid: '₹4,950', share: '₹4,100', net: '+₹850', positive: true, status: 'Owed money by Rahul', badge: 'Gets back' }
+    };
+
+    function selectMember(name) {
+      var d = memberData[name];
+      if (!d) return;
+      document.querySelectorAll('[data-member-chip]').forEach(function (chip) {
+        if (chip.dataset.memberChip === name) {
+          chip.className = 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-primary text-on-primary shadow-sm font-label text-label-md shrink-0 transition-colors duration-state-change';
+        } else {
+          chip.className = 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-lowest text-on-surface shadow-sm font-label text-label-md shrink-0 hover:bg-surface-container-low transition-colors duration-state-change';
+        }
+      });
+      document.getElementById('hero-avatar').textContent = d.init;
+      document.getElementById('hero-name').textContent = name;
+      document.getElementById('hero-status').textContent = d.status;
+      document.getElementById('hero-status').className = 'font-body text-body-sm ' + (d.positive ? 'text-secondary' : 'text-error');
+      document.getElementById('hero-badge').textContent = d.badge;
+      document.getElementById('hero-badge').className = 'inline-flex items-center px-gutter-md py-gutter-xs rounded-full font-label text-label-sm ' + (d.positive ? 'bg-primary-container text-on-primary-container' : 'bg-error-container text-on-error-container');
+      document.getElementById('stat-paid').textContent = d.paid;
+      document.getElementById('stat-share').textContent = d.share;
+      document.getElementById('stat-net').textContent = d.net;
+      document.getElementById('stat-net').className = 'font-headline text-title-lg tabular-nums ' + (d.positive ? 'text-secondary' : 'text-error');
+      document.getElementById('record-settlement-label').textContent = 'Record Settlement for ' + name;
+    }
+
+    function switchMemberTab(tab) {
+      var paidTab = document.getElementById('tab-paid-for');
+      var splitTab = document.getElementById('tab-split-for');
+      var paidPanel = document.getElementById('panel-paid-for');
+      var splitPanel = document.getElementById('panel-split-for');
+      if (tab === 'paid') {
+        paidTab.setAttribute('aria-selected', 'true');
+        paidTab.className = 'py-gutter-sm px-gutter-md rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change';
+        splitTab.setAttribute('aria-selected', 'false');
+        splitTab.className = 'py-gutter-sm px-gutter-md rounded-full text-on-surface-variant font-label text-label-md hover:text-on-surface transition-colors duration-state-change';
+        paidPanel.hidden = false;
+        splitPanel.hidden = true;
+      } else {
+        splitTab.setAttribute('aria-selected', 'true');
+        splitTab.className = 'py-gutter-sm px-gutter-md rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change';
+        paidTab.setAttribute('aria-selected', 'false');
+        paidTab.className = 'py-gutter-sm px-gutter-md rounded-full text-on-surface-variant font-label text-label-md hover:text-on-surface transition-colors duration-state-change';
+        splitPanel.hidden = false;
+        paidPanel.hidden = true;
+      }
+    }
+  </script>
+
+
+</body></html>

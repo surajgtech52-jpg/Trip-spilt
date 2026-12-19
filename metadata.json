@@ -1,0 +1,6 @@
+{
+  "name": "TripSplit",
+  "description": "Split group trips without the math. Track shared expenses, multi-payer splits, member balances, and settlements with shareable trip codes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
